@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Tax extends Model
+{
+    protected $fillable = ['name', 'rate', 'is_inclusive', 'is_default'];
+
+    protected $casts = [
+        'rate' => 'decimal:3',
+        'is_inclusive' => 'boolean',
+        'is_default' => 'boolean',
+    ];
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+}
