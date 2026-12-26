@@ -1,58 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# POS System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+一套以 Laravel 13 + Filament 5 打造的完整零售 POS（銷售點）系統，包含後台管理介面與獨立的收銀台操作畫面，涵蓋商品、庫存、採購、會員、銷售、班次結算與權限控管等常見零售業功能。
 
-## About Laravel
+## 功能特色
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### 收銀台（`/pos`）
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- 班次管理：開班（輸入備用金）／結班（自動計算預期現金與實際點值金額的差異）
+- 商品搜尋、分類篩選、條碼／貨號掃描（輸入後按 Enter 快速加入購物車）
+- 購物車：數量增減、單項移除、整單清空
+- 折扣：支援固定金額或百分比折扣
+- 稅金：依商品稅別自動計算內含稅／外加稅
+- 會員選擇與紅利點數累積
+- 保留訂單（Hold）／恢復訂單（Resume），結帳到一半可暫存給下一位顧客使用
+- 多元付款方式（現金、信用卡、電子錢包、銀行轉帳、儲值金），支援單筆訂單拆分多種付款方式
+- 結帳完成自動開啟可列印的收據頁面（80mm 出單機樣式）
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 後台管理（`/admin`，Filament）
 
-## Learning Laravel
+- **主控台**：今日營業額／毛利、近 7 日營業額趨勢圖、熱銷商品排行
+- **商品管理**：商品、商品分類（含快速建立分類）、庫存調整紀錄
+- **採購管理**：採購單（動態明細加總）、供應商，確認進貨後自動加庫存
+- **會員管理**：會員資料、紅利點數、儲值餘額
+- **銷售管理**：銷售訂單查詢、明細與付款紀錄檢視、作廢銷售（自動退回庫存）
+- **收銀班次**：各班次開班／結班金額與現金差異歷史記錄
+- **報表**：庫存報表（庫存成本總值／零售總值、低庫存清單）
+- **系統設定**：商店名稱、電話、地址、幣別符號、收據頁尾文字
+- **角色權限**：以 Spatie Permission 為基礎的角色與權限管理（Admin／Manager／Cashier）
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 技術棧
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| 項目 | 說明 |
+|---|---|
+| 後端框架 | Laravel ^13.17 (PHP ^8.3) |
+| 後台管理 | Filament ^5.12 |
+| 互動元件 | Livewire（收銀台採用傳統 class-based 元件） |
+| 權限控管 | spatie/laravel-permission ^8.6 |
+| 資料庫 | SQLite（可依需求改為 MySQL／PostgreSQL） |
+| 前端樣式 | Tailwind CSS（收銀台透過 CDN 載入） |
+| 語系 | 預設 zh_TW（繁體中文） |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 安裝與啟動
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+啟動後開啟瀏覽器：
 
-## Contributing
+- 後台管理：`http://127.0.0.1:8000/admin`
+- 收銀台：`http://127.0.0.1:8000/pos`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 測試帳號
 
-## Code of Conduct
+資料庫 seed 會建立以下三組帳號（密碼皆為 `password`）：
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| 帳號 | 角色 | 權限範圍 |
+|---|---|---|
+| admin@pos.test | Admin | 完整權限（所有管理功能） |
+| manager@pos.test | Manager | 商品／採購／會員／報表／收銀，不含使用者與系統設定 |
+| cashier@pos.test | Cashier | 僅收銀台、班次管理、會員查詢 |
 
-## Security Vulnerabilities
+## 資料結構概覽
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+商品（`products`）、分類（`categories`）、稅別（`taxes`）、供應商（`suppliers`）、會員（`customers`）、庫存異動（`stock_movements`）、採購單與明細（`purchase_orders` / `purchase_order_items`）、班次（`registers`）、銷售單與明細（`sales` / `sale_items`）、付款紀錄（`payments`）、系統設定（`settings`），並透過 Spatie Permission 套件管理角色與權限。
 
-## License
+## 授權
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+本專案以 [MIT License](https://opensource.org/licenses/MIT) 授權，基於 Laravel 框架開發。
